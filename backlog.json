@@ -1,8 +1,38 @@
 {
   "backlog": [
     {
-      "id": "B1",
-      "what": "Write the brief: what the video says, for whom, and how long",
+      "id": "L1",
+      "what": "Hello world: spec, handler, template rendered from the spec, tests (least privilege, tags, no URL)",
+      "status": "done"
+    },
+    {
+      "id": "L2",
+      "what": "The twin answers CreateStack, DescribeStacks, Invoke and DeleteStack for sws-fn-hello-world (with aws.c, lambda.aws.a: site/twin.js is keeper-only)",
+      "status": "todo"
+    },
+    {
+      "id": "L3",
+      "what": "Roles lambda-stacks, cfn-lambda and boundary-fn reviewed by iam.aws.a and security.aws.a",
+      "status": "todo"
+    },
+    {
+      "id": "L4",
+      "what": "The Lambda section on aws.platform.sovereignweb.site: New, Run, Delete as plans with Approve",
+      "status": "todo"
+    },
+    {
+      "id": "L5",
+      "what": "First real region on Dinis's Approve, then a second region",
+      "status": "todo"
+    },
+    {
+      "id": "L6",
+      "what": "Template mechanics for new function cells (merge from this repository, as MGraph-AI__Service__Base does)",
+      "status": "todo"
+    },
+    {
+      "id": "L7",
+      "what": "A CI step that runs the tests and cfn-lint (.github/** needs the owner's yes)",
       "status": "todo"
     }
   ]

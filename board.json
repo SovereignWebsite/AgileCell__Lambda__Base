@@ -6,9 +6,39 @@
   ],
   "cards": [
     {
-      "id": "B1",
+      "id": "L1",
+      "column": "done",
+      "what": "Hello world: spec, handler, template rendered from the spec, tests (least privil"
+    },
+    {
+      "id": "L2",
       "column": "todo",
-      "what": "Write the brief"
+      "what": "The twin answers CreateStack, DescribeStacks, Invoke and DeleteStack for sws-fn-"
+    },
+    {
+      "id": "L3",
+      "column": "todo",
+      "what": "Roles lambda-stacks, cfn-lambda and boundary-fn reviewed by iam.aws.a and securi"
+    },
+    {
+      "id": "L4",
+      "column": "todo",
+      "what": "The Lambda section on aws.platform.sovereignweb.site: New, Run, Delete as plans "
+    },
+    {
+      "id": "L5",
+      "column": "todo",
+      "what": "First real region on Dinis's Approve, then a second region"
+    },
+    {
+      "id": "L6",
+      "column": "todo",
+      "what": "Template mechanics for new function cells (merge from this repository, as MGraph"
+    },
+    {
+      "id": "L7",
+      "column": "todo",
+      "what": "A CI step that runs the tests and cfn-lint (.github/** needs the owner's yes)"
     }
   ]
 }

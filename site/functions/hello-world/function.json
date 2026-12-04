@@ -1,0 +1,17 @@
+{
+  "schema": "sws-lambda-function/0.1",
+  "name": "hello-world",
+  "description": "Hello world: the template every Lambda function on the platform is made from.",
+  "cell": "AgileCell__Lambda__Base",
+  "version": "0.1.0",
+  "runtime": "python3.12",
+  "architecture": "arm64",
+  "handler": "index.run",
+  "source": "handler.py",
+  "memory_mb": 128,
+  "timeout_s": 10,
+  "log_retention_days": 14,
+  "aws_actions": [],
+  "network": "none",
+  "tags": { "sws:owner": "dinis-cruz" }
+}

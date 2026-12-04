@@ -1,0 +1,288 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "sws-fn-hello-world 0.1.0 (AgileCell__Lambda__Base): Hello world: the template every Lambda function on the platform is made from.",
+  "Parameters": {
+    "Stage": {
+      "Type": "String",
+      "Default": "dev",
+      "AllowedPattern": "^(dev|qa|prod)$"
+    },
+    "PermissionsBoundaryArn": {
+      "Type": "String",
+      "AllowedPattern": "^arn:aws:iam::[0-9]{12}:policy/sws-aws-platform-boundary-fn$",
+      "Description": "The boundary every function role carries (plan 1, section 4)"
+    },
+    "Commit": {
+      "Type": "String",
+      "AllowedPattern": "^[0-9a-f]{7,40}$",
+      "Description": "The cell commit this template was rendered from"
+    },
+    "PlanId": {
+      "Type": "String",
+      "AllowedPattern": "^[A-Za-z0-9._:-]{1,128}$",
+      "Description": "The plan the owner approved"
+    },
+    "ReservedConcurrency": {
+      "Type": "Number",
+      "Default": 0,
+      "MinValue": 0,
+      "MaxValue": 10,
+      "Description": "0 leaves it unset (a reservation can fail on accounts with a low concurrency limit)"
+    }
+  },
+  "Conditions": {
+    "CapConcurrency": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "ReservedConcurrency"
+            },
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "LogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/sws-fn-hello-world-${Stage}"
+        },
+        "RetentionInDays": 14,
+        "Tags": [
+          {
+            "Key": "sws:cell",
+            "Value": "AgileCell__Lambda__Base"
+          },
+          {
+            "Key": "sws:function",
+            "Value": "hello-world"
+          },
+          {
+            "Key": "sws:owner",
+            "Value": "dinis-cruz"
+          },
+          {
+            "Key": "sws:version",
+            "Value": "0.1.0"
+          },
+          {
+            "Key": "sws:stage",
+            "Value": {
+              "Ref": "Stage"
+            }
+          },
+          {
+            "Key": "sws:commit",
+            "Value": {
+              "Ref": "Commit"
+            }
+          },
+          {
+            "Key": "sws:plan",
+            "Value": {
+              "Ref": "PlanId"
+            }
+          }
+        ]
+      }
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Fn::Sub": "sws-fn-hello-world-${Stage}-${AWS::Region}"
+        },
+        "Description": "Execution role of sws-fn-hello-world: its own logs only",
+        "PermissionsBoundary": {
+          "Ref": "PermissionsBoundaryArn"
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "own-logs",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "OwnLogGroupOnly",
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${LogGroup.Arn}"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "sws:cell",
+            "Value": "AgileCell__Lambda__Base"
+          },
+          {
+            "Key": "sws:function",
+            "Value": "hello-world"
+          },
+          {
+            "Key": "sws:owner",
+            "Value": "dinis-cruz"
+          },
+          {
+            "Key": "sws:version",
+            "Value": "0.1.0"
+          },
+          {
+            "Key": "sws:stage",
+            "Value": {
+              "Ref": "Stage"
+            }
+          },
+          {
+            "Key": "sws:commit",
+            "Value": {
+              "Ref": "Commit"
+            }
+          },
+          {
+            "Key": "sws:plan",
+            "Value": {
+              "Ref": "PlanId"
+            }
+          }
+        ]
+      }
+    },
+    "Function": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "sws-fn-hello-world-${Stage}"
+        },
+        "Description": "Hello world: the template every Lambda function on the platform is made from.",
+        "Runtime": "python3.12",
+        "Architectures": [
+          "arm64"
+        ],
+        "Handler": "index.run",
+        "MemorySize": 128,
+        "Timeout": 10,
+        "Role": {
+          "Fn::GetAtt": [
+            "Role",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "# Hello world: the smallest function the platform deploys. Standard library only, so it fits inline in the stack.\nimport json, os\n\ndef run(event, context):\n    name = 'world'\n    if isinstance(event, dict) and isinstance(event.get('name'), str):\n        name = event['name'][:64]\n    return {\n        'message': f'hello {name}!',\n        'function': os.environ.get('AWS_LAMBDA_FUNCTION_NAME', 'local'),\n        'version': os.environ.get('SWS_VERSION', 'local'),\n        'region': os.environ.get('AWS_REGION', 'local'),\n    }\n\nif __name__ == '__main__':\n    print(json.dumps(run({'name': 'local'}, None)))\n"
+        },
+        "Environment": {
+          "Variables": {
+            "SWS_VERSION": "0.1.0"
+          }
+        },
+        "LoggingConfig": {
+          "LogGroup": {
+            "Ref": "LogGroup"
+          }
+        },
+        "ReservedConcurrentExecutions": {
+          "Fn::If": [
+            "CapConcurrency",
+            {
+              "Ref": "ReservedConcurrency"
+            },
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        },
+        "Tags": [
+          {
+            "Key": "sws:cell",
+            "Value": "AgileCell__Lambda__Base"
+          },
+          {
+            "Key": "sws:function",
+            "Value": "hello-world"
+          },
+          {
+            "Key": "sws:owner",
+            "Value": "dinis-cruz"
+          },
+          {
+            "Key": "sws:version",
+            "Value": "0.1.0"
+          },
+          {
+            "Key": "sws:stage",
+            "Value": {
+              "Ref": "Stage"
+            }
+          },
+          {
+            "Key": "sws:commit",
+            "Value": {
+              "Ref": "Commit"
+            }
+          },
+          {
+            "Key": "sws:plan",
+            "Value": {
+              "Ref": "PlanId"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "FunctionArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Function",
+          "Arn"
+        ]
+      }
+    },
+    "RoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Role",
+          "Arn"
+        ]
+      }
+    },
+    "LogGroupName": {
+      "Value": {
+        "Ref": "LogGroup"
+      }
+    }
+  }
+}
