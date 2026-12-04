@@ -6,6 +6,8 @@ Nothing else. Deleting the stack removes all three. No function URL: the page ca
 import json, sys, pathlib
 
 INLINE_LIMIT = 4096  # characters of inline code we allow; to confirm against AWS's CloudFormation documentation
+ROLE_NAME_LIMIT = 64  # IAM role name limit; to confirm against AWS's IAM documentation (cl-8.aws.iam review point 10)
+LONGEST_REGION = 'ap-southeast-2'  # a long region name, for the worst case (role names end -<stage>-<region>)
 
 def render(folder='site/functions/hello-world'):
     folder = pathlib.Path(folder)
@@ -13,6 +15,9 @@ def render(folder='site/functions/hello-world'):
     code = (folder / spec['source']).read_text()
     if len(code) > INLINE_LIMIT:
         raise SystemExit(f"{spec['source']} is {len(code)} characters; inline code is capped at {INLINE_LIMIT}")
+    longest = f"sws-fn-{spec['name']}-prod-{LONGEST_REGION}"
+    if len(longest) > ROLE_NAME_LIMIT:
+        raise SystemExit(f"role name {longest} is {len(longest)} characters; IAM role names are capped at {ROLE_NAME_LIMIT}: shorten the function name")
     if spec['aws_actions']:
         raise SystemExit('aws_actions beyond the function\'s own logs need a reviewed boundary first (plan 1, section 4)')
     fn = {'Fn::Sub': 'sws-fn-' + spec['name'] + '-${Stage}'}

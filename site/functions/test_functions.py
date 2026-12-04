@@ -40,4 +40,14 @@ class Template(unittest.TestCase):
         self.assertEqual(json.loads((FN / 'template.json').read_text()), self.t,
                          'function/template.json is stale: python3 site/functions/render.py site/functions/hello-world > site/functions/hello-world/template.json')
 
+class Limits(unittest.TestCase):
+    def test_long_function_name_refused(self):
+        import json, tempfile, shutil
+        d = pathlib.Path(tempfile.mkdtemp())
+        spec = json.loads((FN / 'function.json').read_text()); spec['name'] = 'x' * 40
+        (d / 'function.json').write_text(json.dumps(spec)); shutil.copy(FN / 'handler.py', d / 'handler.py')
+        with self.assertRaises(SystemExit): render.render(d)
+    def test_hello_world_role_name_fits(self):
+        self.assertLessEqual(len('sws-fn-hello-world-prod-' + render.LONGEST_REGION), render.ROLE_NAME_LIMIT)
+
 if __name__ == '__main__': unittest.main()
